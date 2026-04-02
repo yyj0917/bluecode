@@ -1,0 +1,80 @@
+{
+  "name": "@bluecode/core",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./swarm/mailbox": {
+      "types": "./dist/swarm/mailbox.d.ts",
+      "import": "./dist/swarm/mailbox.js"
+    },
+    "./swarm/task-runner": {
+      "types": "./dist/swarm/task-runner.d.ts",
+      "import": "./dist/swarm/task-runner.js"
+    },
+    "./swarm/types": {
+      "types": "./dist/swarm/types.d.ts",
+      "import": "./dist/swarm/types.js"
+    },
+    "./agents/types": {
+      "types": "./dist/agents/types.d.ts",
+      "import": "./dist/agents/types.js"
+    },
+    "./models/types": {
+      "types": "./dist/models/types.d.ts",
+      "import": "./dist/models/types.js"
+    },
+    "./models/token-tracker": {
+      "types": "./dist/models/token-tracker.d.ts",
+      "import": "./dist/models/token-tracker.js"
+    },
+    "./swarm": {
+      "types": "./dist/swarm/index.d.ts",
+      "import": "./dist/swarm/index.js"
+    },
+    "./agents": {
+      "types": "./dist/agents/index.d.ts",
+      "import": "./dist/agents/index.js"
+    },
+    "./rag": {
+      "types": "./dist/rag/index.d.ts",
+      "import": "./dist/rag/index.js"
+    },
+    "./models": {
+      "types": "./dist/models/index.d.ts",
+      "import": "./dist/models/index.js"
+    },
+    "./git": {
+      "types": "./dist/git/index.d.ts",
+      "import": "./dist/git/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "ai": "^4.1.0",
+    "@ai-sdk/anthropic": "^1.1.0",
+    "@ai-sdk/openai": "^1.1.0",
+    "@ai-sdk/google": "^1.1.0",
+    "simple-git": "^3.27.0",
+    "@octokit/rest": "^21.0.0",
+    "fuse.js": "^7.0.0",
+    "zod": "^3.23.0",
+    "nanoid": "^5.0.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0"
+  }
+}

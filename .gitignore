@@ -33,3 +33,9 @@ CLAUDE.local.md
 # Logs
 *.log
 logs/
+
+# pnpm store
+.pnpm-store/
+
+# BlueCode user config (API 키 포함)
+.bluecode/config.json
