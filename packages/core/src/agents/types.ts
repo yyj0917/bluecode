@@ -61,6 +61,91 @@ export interface AgentHandler {
   execute(input: unknown, context?: AgentContext): Promise<AgentResult>;
 }
 
+// ─── Diff Types ───────────────────────────────────────────────────────────────
+
+/** diff 파일의 변경 상태 */
+export const diffFileStatusSchema = z.enum(['added', 'modified', 'deleted', 'renamed', 'binary']);
+export type DiffFileStatus = z.infer<typeof diffFileStatusSchema>;
+
+/** unified diff의 단일 hunk (@@ ... @@) */
+export const diffHunkSchema = z.object({
+  /** 원본 파일 시작 줄 */
+  oldStart: z.number().int().nonnegative(),
+  /** 원본 파일 줄 수 */
+  oldLines: z.number().int().nonnegative(),
+  /** 새 파일 시작 줄 */
+  newStart: z.number().int().nonnegative(),
+  /** 새 파일 줄 수 */
+  newLines: z.number().int().nonnegative(),
+  /** 헝크 헤더 뒤의 컨텍스트 텍스트 (@@ ... @@ <여기>) */
+  header: z.string(),
+  /** 헝크 전체 텍스트 (+/- 줄 포함) */
+  content: z.string(),
+  /** 이 헝크의 추가 줄 수 */
+  additions: z.number().int().nonnegative(),
+  /** 이 헝크의 삭제 줄 수 */
+  deletions: z.number().int().nonnegative(),
+});
+export type DiffHunk = z.infer<typeof diffHunkSchema>;
+
+/** parseDiff()의 반환 단위 — 파일 하나의 diff 정보 */
+export const diffFileSchema = z.object({
+  /** 파일 경로 (b/ 기준) */
+  filePath: z.string(),
+  /** 변경 상태 */
+  status: diffFileStatusSchema,
+  /** 이 파일의 hunk 목록 */
+  hunks: z.array(diffHunkSchema),
+  /** 총 추가 줄 수 */
+  additions: z.number().int().nonnegative(),
+  /** 총 삭제 줄 수 */
+  deletions: z.number().int().nonnegative(),
+});
+export type DiffFile = z.infer<typeof diffFileSchema>;
+
+// ─── Review Types ────────────────────────────────────────────────────────────
+
+/**
+ * 리뷰 에이전트에 전달하는 파일 diff 요약.
+ * 기존 DiffFile(파싱된 상세 구조)과 구분하기 위해 ReviewDiffFile로 명명.
+ * additions/deletions는 추가·삭제된 라인 텍스트, raw는 원본 unified diff.
+ */
+export const reviewDiffFileSchema = z.object({
+  path: z.string(),
+  additions: z.string(),
+  deletions: z.string(),
+  raw: z.string(),
+});
+export type ReviewDiffFile = z.infer<typeof reviewDiffFileSchema>;
+
+/** 리뷰 피드백 단건 */
+export const reviewFeedbackSchema = z.object({
+  file: z.string(),
+  line: z.number().int().positive().optional(),
+  severity: z.enum(['error', 'warning', 'info']),
+  message: z.string(),
+  suggestion: z.string().optional(),
+});
+export type ReviewFeedback = z.infer<typeof reviewFeedbackSchema>;
+
+/**
+ * 리뷰 에이전트의 최종 출력 — AI 응답을 Zod로 파싱·검증.
+ * approved: true면 승인, false면 변경 요청.
+ */
+export const reviewResultSchema = z.object({
+  approved: z.boolean(),
+  summary: z.string(),
+  feedbacks: z.array(reviewFeedbackSchema).default([]),
+});
+export type ReviewResult = z.infer<typeof reviewResultSchema>;
+
+/** PR 생성에 필요한 제목과 본문 */
+export const prContentSchema = z.object({
+  title: z.string(),
+  body: z.string(),
+});
+export type PRContent = z.infer<typeof prContentSchema>;
+
 // ─── Re-exports ──────────────────────────────────────────────────────────────
 
 export type { TaskTokenUsage, TokenUsage };

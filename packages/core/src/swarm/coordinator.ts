@@ -39,6 +39,11 @@ export interface CoordinatorDeps {
   saveSnapshot?: (snapshot: WorkflowSnapshot) => Promise<void>;
 }
 
+export interface CoordinatorRunOptions {
+  /** 워크플로우 시작 전 results에 주입할 외부 입력 */
+  initialResults?: Record<string, unknown>;
+}
+
 // ─── Custom Error ─────────────────────────────────────────────────────────────
 
 class WorkflowNodeError extends Error {
@@ -185,12 +190,12 @@ export class Coordinator {
    * - 마지막 레이어를 제외한 각 레이어 완료 후
    * - 워크플로우 완료/실패 상태 설정 후 최종 스냅샷
    */
-  async run(config: WorkflowConfig): Promise<WorkflowRun> {
+  async run(config: WorkflowConfig, options: CoordinatorRunOptions = {}): Promise<WorkflowRun> {
     const workflowRun: WorkflowRun = {
       id: nanoid(),
       config,
       status: 'running',
-      results: {},
+      results: { ...(options.initialResults ?? {}) },
       taskIds: {},
       skippedNodes: [],
       startedAt: Date.now(),
